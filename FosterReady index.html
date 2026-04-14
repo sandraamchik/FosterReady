@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FosterReady — Pet Foster Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --forest: #2d5a3d;
+  --forest-mid: #3d7a52;
+  --forest-light: #5a9e70;
+  --forest-pale: #e8f2ec;
+  --forest-ultra: #f2f8f4;
+  --amber: #c4714a;
+  --amber-pale: #fdf1eb;
+  --amber-border: #f0c4ad;
+  --cream: #faf7f2;
+  --cream-dark: #f0ebe1;
+  --cream-border: #e2dbd0;
+  --ink: #1a2e22;
+  --ink-mid: #3d5447;
+  --ink-soft: #6b8070;
+  --ink-ghost: #9ab0a2;
+  --white: #ffffff;
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --shadow-sm: 0 2px 8px rgba(26,46,34,0.06);
+  --shadow-md: 0 4px 20px rgba(26,46,34,0.10);
+  --shadow-lg: 0 8px 32px rgba(26,46,34,0.12);
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(45,90,61,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(196,113,74,0.04) 0%, transparent 50%);
+  pointer-events: none; z-index: 0;
+}
+.app {
+  width: 100%; max-width: 460px;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  padding-bottom: 48px;
+  position: relative; z-index: 1;
+}
+
+/* HEADER */
+.header {
+  padding: 24px 20px 0;
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-mark {
+  width: 38px; height: 38px;
+  background: var(--forest);
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(45,90,61,0.30);
+}
+.logo-mark svg { width: 22px; height: 22px; }
+.logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 19px; font-weight: 700;
+  color: var(--forest); letter-spacing: -0.3px;
+}
+
+/* SCREENS */
+.screen { display: none; flex-direction: column; flex: 1; padding: 0 20px; }
+.screen.active { display: flex; animation: screenIn 0.4s cubic-bezier(0.22,1,0.36,1); }
+@keyframes screenIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* WELCOME */
+#screen-welcome { padding-top: 0; }
+.hero {
+  margin: 24px 0 0;
+  background: var(--forest);
+  border-radius: var(--radius-lg);
+  padding: 30px 26px 26px;
+  position: relative; overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.hero-ring {
+  position: absolute;
+  border: 40px solid rgba(255,255,255,0.05);
+  border-radius: 50%;
+}
+.hero-ring-1 { width: 260px; height: 260px; top: -80px; right: -80px; }
+.hero-ring-2 { width: 160px; height: 160px; bottom: -60px; left: -40px; }
+.hero-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 99px; padding: 4px 12px;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 1px; text-transform: uppercase;
+  color: rgba(255,255,255,0.8); margin-bottom: 14px;
+}
+.chip-dot {
+  width: 5px; height: 5px;
+  background: #7de0a0; border-radius: 50%;
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.5; transform:scale(0.8); }
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px; font-weight: 700;
+  line-height: 1.25; color: #fff;
+  margin-bottom: 10px; position: relative;
+}
+.hero p {
+  font-size: 14px; line-height: 1.7;
+  color: rgba(255,255,255,0.72);
+  font-weight: 300; position: relative;
+}
+.stat-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px; margin: 16px 0 0;
+}
+.stat-pill {
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  padding: 14px 8px; text-align: center;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--cream-border);
+}
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 700;
+  color: var(--forest); display: block; line-height: 1;
+}
+.stat-lbl {
+  font-size: 11px; color: var(--ink-ghost);
+  font-weight: 500; margin-top: 3px; display: block;
+}
+.section-heading {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--ink-ghost); margin: 28px 0 12px;
+}
+.species-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.species-card {
+  background: var(--white);
+  border: 2px solid var(--cream-border);
+  border-radius: var(--radius-md);
+  padding: 20px 14px 18px;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.22,1,0.36,1);
+  text-align: center; position: relative;
+}
+.species-card:hover {
+  border-color: var(--forest-light);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+.species-card.selected {
+  border-color: var(--forest);
+  background: var(--forest-ultra);
+  box-shadow: 0 0 0 4px rgba(45,90,61,0.08), var(--shadow-sm);
+}
+.species-emoji { font-size: 38px; display: block; margin-bottom: 10px; line-height: 1; }
+.species-name { font-size: 16px; font-weight: 600; color: var(--ink); display: block; margin-bottom: 2px; }
+.species-sub { font-size: 12px; color: var(--ink-ghost); font-weight: 400; }
+.species-check {
+  position: absolute; top: 10px; right: 10px;
+  width: 22px; height: 22px;
+  background: var(--forest); border-radius: 50%;
+  display: none; align-items: center; justify-content: center;
+  box-shadow: 0 2px 6px rgba(45,90,61,0.35);
+}
+.species-card.selected .species-check { display: flex; }
+.species-check svg { width: 11px; height: 11px; }
+.cta-btn {
+  margin-top: 24px; width: 100%;
+  background: var(--forest); color: #fff;
+  border: none; border-radius: var(--radius-md);
+  padding: 17px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(45,90,61,0.30);
+}
+.cta-btn:hover:not(:disabled) {
+  background: var(--forest-mid); transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(45,90,61,0.35);
+}
+.cta-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+.cta-note {
+  margin-top: 12px; text-align: center;
+  font-size: 12px; color: var(--ink-ghost); font-weight: 400;
+}
+
+/* QUIZ */
+#screen-quiz { padding-top: 22px; }
+.progress-block {
+  background: var(--white);
+  border: 1px solid var(--cream-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px; margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.progress-top {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.progress-qnum { font-size: 13px; font-weight: 600; color: var(--ink-mid); }
+.progress-correct {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 13px; font-weight: 600; color: var(--forest);
+  background: var(--forest-pale); padding: 3px 10px; border-radius: 99px;
+}
+.correct-dot { width: 7px; height: 7px; background: var(--forest); border-radius: 50%; }
+.progress-track {
+  height: 6px; background: var(--cream-dark);
+  border-radius: 99px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--forest-mid), var(--forest-light));
+  border-radius: 99px;
+  transition: width 0.5s cubic-bezier(0.22,1,0.36,1);
+}
+
+/* scenario block — dark green card */
+.scenario-block {
+  background: var(--forest);
+  border-radius: var(--radius-lg);
+  padding: 22px 20px 20px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-md);
+  position: relative; overflow: hidden;
+}
+.scenario-block::after {
+  content: '';
+  position: absolute; bottom: -30px; right: -30px;
+  width: 120px; height: 120px;
+  border: 30px solid rgba(255,255,255,0.05);
+  border-radius: 50%;
+}
+.scenario-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.8px; text-transform: uppercase;
+  color: rgba(255,255,255,0.6); margin-bottom: 12px;
+}
+.tag-icon {
+  width: 18px; height: 18px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+}
+.scenario-question {
+  font-family: 'Playfair Display', serif;
+  font-size: 19px; font-weight: 500;
+  line-height: 1.5; color: #fff; position: relative;
+}
+.multi-hint {
+  display: none; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 8px; padding: 7px 12px;
+  margin-top: 14px;
+  font-size: 12px; color: rgba(255,255,255,0.8); font-weight: 500;
+}
+.multi-hint.show { display: flex; }
+
+/* choices */
+.choices-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.choice {
+  background: var(--white);
+  border: 2px solid var(--cream-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.22,1,0.36,1);
+  display: flex; align-items: stretch;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  text-align: left; width: 100%;
+  font-family: 'Nunito', sans-serif;
+}
+.choice:hover:not(:disabled) {
+  border-color: var(--forest-light);
+  transform: translateX(4px);
+  box-shadow: var(--shadow-md);
+}
+.choice-accent {
+  width: 44px;
+  background: var(--cream-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700;
+  color: var(--ink-soft); flex-shrink: 0;
+  transition: all 0.18s ease;
+  border-right: 1px solid var(--cream-border);
+}
+.choice-body {
+  padding: 14px 14px 14px 12px;
+  font-size: 15px; line-height: 1.5;
+  color: var(--ink); font-weight: 400; flex: 1;
+}
+.choice:hover:not(:disabled) .choice-accent {
+  background: var(--forest-pale);
+  color: var(--forest);
+  border-right-color: var(--forest-pale);
+}
+.choice.correct { border-color: var(--forest); background: var(--forest-ultra); }
+.choice.correct .choice-accent { background: var(--forest); color: #fff; border-right-color: var(--forest); }
+.choice.wrong { border-color: var(--amber-border); background: var(--amber-pale); }
+.choice.wrong .choice-accent { background: var(--amber); color: #fff; border-right-color: var(--amber); }
+.choice.missed { border-color: var(--forest-light); background: var(--forest-ultra); opacity: 0.65; }
+.choice.missed .choice-accent { background: var(--forest-light); color: #fff; border-right-color: var(--forest-light); }
+.choice:disabled { cursor: default; transform: none !important; }
+
+/* feedback */
+.feedback {
+  border-radius: var(--radius-md);
+  padding: 16px; margin-bottom: 12px;
+  display: none;
+  animation: popIn 0.35s cubic-bezier(0.22,1,0.36,1);
+}
+.feedback.show { display: block; }
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.feedback.good { background: var(--forest-pale); border: 1.5px solid var(--forest-mid); }
+.feedback.bad  { background: var(--amber-pale);  border: 1.5px solid var(--amber-border); }
+.feedback-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.feedback-label { font-size: 13px; font-weight: 700; }
+.feedback.good .feedback-label { color: var(--forest); }
+.feedback.bad  .feedback-label { color: var(--amber); }
+.feedback-body { font-size: 14px; line-height: 1.65; color: var(--ink-mid); font-weight: 400; }
+
+.next-btn {
+  width: 100%; background: var(--forest); color: #fff;
+  border: none; border-radius: var(--radius-md); padding: 16px;
+  font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s ease;
+  display: none; box-shadow: 0 4px 14px rgba(45,90,61,0.28);
+}
+.next-btn.show { display: block; animation: popIn 0.35s cubic-bezier(0.22,1,0.36,1); }
+.next-btn:hover { background: var(--forest-mid); transform: translateY(-1px); }
+
+/* RESULTS */
+#screen-results { padding-top: 22px; }
+.results-hero {
+  background: var(--forest); border-radius: var(--radius-lg);
+  padding: 28px 22px 24px; text-align: center;
+  margin-bottom: 16px; box-shadow: var(--shadow-lg);
+  position: relative; overflow: hidden;
+}
+.results-hero::before {
+  content: '';
+  position: absolute; top: -60px; right: -60px;
+  width: 200px; height: 200px;
+  border: 50px solid rgba(255,255,255,0.05);
+  border-radius: 50%;
+}
+.r-animal { font-size: 44px; display: block; margin-bottom: 10px; }
+.r-score-tag { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 6px; }
+.r-score { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 700; color: #fff; line-height: 1; margin-bottom: 2px; }
+.r-denom { font-size: 15px; color: rgba(255,255,255,0.5); margin-bottom: 16px; }
+.r-msg { font-family: 'Playfair Display', serif; font-style: italic; font-size: 16px; line-height: 1.55; color: rgba(255,255,255,0.85); padding: 0 8px; }
+.learned-heading { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-ghost); margin-bottom: 10px; }
+.learned-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.learned-row {
+  background: var(--white); border-radius: var(--radius-sm);
+  padding: 12px 14px; display: flex; align-items: flex-start; gap: 12px;
+  border: 1px solid var(--cream-border); box-shadow: var(--shadow-sm);
+  animation: popIn 0.4s cubic-bezier(0.22,1,0.36,1) both;
+}
+.learned-pip { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.learned-pip.ok   { background: var(--forest); }
+.learned-pip.miss { background: var(--amber); }
+.learned-text { font-size: 13px; line-height: 1.55; color: var(--ink-mid); font-weight: 400; }
+.result-btns { display: flex; flex-direction: column; gap: 10px; }
+.btn-primary {
+  width: 100%; background: var(--forest); color: #fff;
+  border: none; border-radius: var(--radius-md); padding: 16px;
+  font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(45,90,61,0.28);
+}
+.btn-primary:hover { background: var(--forest-mid); transform: translateY(-1px); }
+.btn-secondary {
+  width: 100%; background: var(--white); color: var(--forest);
+  border: 2px solid var(--forest-pale); border-radius: var(--radius-md); padding: 14px;
+  font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s ease;
+}
+.btn-secondary:hover { background: var(--forest-ultra); border-color: var(--forest-light); }
+
+@media (max-width: 380px) {
+  .hero h1 { font-size: 22px; }
+  .scenario-question { font-size: 17px; }
+  .r-score { font-size: 52px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="logo-mark">
+      <svg viewBox="0 0 22 22" fill="none">
+        <path d="M11 4.5C9 4.5 7 5.8 6 7.5c-.5 1-.7 2-.7 2.5 0 2 1.2 3.8 3 4.8l.5.3-.2.7-.6 2 3-1.8 3 1.8-.6-2-.2-.7.5-.3c1.8-1 3-2.8 3-4.8 0-.5-.2-1.5-.7-2.5-1-1.7-3-3-5-3z" fill="white"/>
+        <circle cx="8.5" cy="9.5" r="1.1" fill="#2d5a3d"/>
+        <circle cx="13.5" cy="9.5" r="1.1" fill="#2d5a3d"/>
+        <path d="M9 12.5c0 0 .5 1 2 1s2-1 2-1" stroke="#2d5a3d" stroke-width="1" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span class="logo-text">FosterReady</span>
+  </div>
+
+  <!-- WELCOME -->
+  <div class="screen active" id="screen-welcome">
+    <div class="hero">
+      <div class="hero-ring hero-ring-1"></div>
+      <div class="hero-ring hero-ring-2"></div>
+      <div class="hero-chip"><div class="chip-dot"></div>New foster training</div>
+      <h1>You've got this.<br>Let's make sure of it.</h1>
+      <p>Real situations, zero pressure. Work through what might happen before it does.</p>
+    </div>
+    <div class="stat-row">
+      <div class="stat-pill"><span class="stat-num">7</span><span class="stat-lbl">scenarios</span></div>
+      <div class="stat-pill"><span class="stat-num">~5</span><span class="stat-lbl">minutes</span></div>
+      <div class="stat-pill"><span class="stat-num">0</span><span class="stat-lbl">judgment</span></div>
+    </div>
+    <div class="section-heading">Who are you fostering?</div>
+    <div class="species-row">
+      <div class="species-card" id="card-dog" onclick="selectSpecies('dog')">
+        <div class="species-check"><svg viewBox="0 0 11 11" fill="none"><path d="M2 5.5l2.5 2.5 4.5-4.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="species-emoji">🐕</span>
+        <span class="species-name">Dog</span>
+        <span class="species-sub">Foster pup</span>
+      </div>
+      <div class="species-card" id="card-cat" onclick="selectSpecies('cat')">
+        <div class="species-check"><svg viewBox="0 0 11 11" fill="none"><path d="M2 5.5l2.5 2.5 4.5-4.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="species-emoji">🐈</span>
+        <span class="species-name">Cat</span>
+        <span class="species-sub">Foster kitty</span>
+      </div>
+    </div>
+    <button class="cta-btn" id="start-btn" disabled onclick="startQuiz()">Start the simulator →</button>
+    <p class="cta-note">No sign-up needed · stays on your device</p>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="progress-block">
+      <div class="progress-top">
+        <span class="progress-qnum" id="q-label">Question 1 of 7</span>
+        <span class="progress-correct"><span class="correct-dot"></span><span id="q-score">0 correct</span></span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="q-bar" style="width:0%"></div></div>
+    </div>
+    <div class="scenario-block">
+      <div class="scenario-tag"><div class="tag-icon">📍</div><span id="q-badge">Day 1</span></div>
+      <p class="scenario-question" id="q-text"></p>
+      <div class="multi-hint" id="multi-hint">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <rect x="1" y="1" width="5" height="5" rx="1.5" stroke="rgba(255,255,255,0.7)" stroke-width="1.3"/>
+          <rect x="8" y="1" width="5" height="5" rx="1.5" stroke="rgba(255,255,255,0.7)" stroke-width="1.3"/>
+          <rect x="1" y="8" width="5" height="5" rx="1.5" stroke="rgba(255,255,255,0.7)" stroke-width="1.3"/>
+          <path d="M9 10.5l1.2 1.3 2.3-2.3" stroke="rgba(255,255,255,0.7)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Select all that apply
+      </div>
+    </div>
+    <div class="choices-list" id="choices-list"></div>
+    <div class="feedback" id="feedback">
+      <div class="feedback-head">
+        <span id="fb-icon"></span>
+        <span class="feedback-label" id="fb-label"></span>
+      </div>
+      <p class="feedback-body" id="fb-body"></p>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQ()"></button>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="screen-results">
+    <div class="results-hero">
+      <span class="r-animal" id="r-animal">🐕</span>
+      <div class="r-score-tag">Your score</div>
+      <div class="r-score" id="r-score">0</div>
+      <div class="r-denom" id="r-denom">out of 7</div>
+      <p class="r-msg" id="r-msg"></p>
+    </div>
+    <div class="learned-heading">What you covered</div>
+    <div class="learned-list" id="learned-list"></div>
+    <div class="result-btns">
+      <button class="btn-primary" onclick="restartSame()">Try again with <span id="r-same">dogs</span> →</button>
+      <button class="btn-secondary" onclick="restartSwitch()">Switch to <span id="r-switch">cats</span></button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var Q = {
+  dog: [
+    { badge:"Day 1 — Arrival", multi:true,
+      text:"Your foster dog arrived two hours ago. She's curled up under the bed and won't come out, even when you put treats nearby. What do you do?",
+      choices:[
+        {t:"Give her space and let her come out when she's ready", ok:true},
+        {t:"Reach under the bed and gently pet her so she feels safe", ok:false},
+        {t:"Put her food bowl near the bed so she can smell it", ok:true},
+        {t:"Invite a friend over to help her get used to people quickly", ok:false}
+      ],
+      good:"You're already thinking like a pro. 💚 New fosters need 3–5 days just to decompress. Quiet, low pressure, and letting her set the pace builds trust faster than anything else.",
+      bad:"It's so tempting to comfort them right away — that's what makes you caring! But reaching in or adding more people can increase stress. Let her lead, and she'll come to you.",
+      learned:"New fosters need quiet time to decompress — let them set the pace."
+    },
+    { badge:"Day 1 — Eating", multi:true,
+      text:"It's been 18 hours and your foster dog still hasn't touched his food. He sniffs it but walks away. You're worried. What's the right move?",
+      choices:[
+        {t:"This is normal — stress affects appetite. Keep offering and monitor", ok:true},
+        {t:"Call the vet right away, this could be serious", ok:false},
+        {t:"Try warming the food or adding a small amount of plain chicken", ok:true},
+        {t:"Take the bowl away and only offer food at set meal times", ok:false}
+      ],
+      good:"Exactly right. 💚 Not eating for 24–48 hours is very common in newly arrived foster animals. Warming food can help. Call the vet only if it goes beyond 48 hours.",
+      bad:"Not eating for a day is actually normal when animals are stressed. Monitor closely and call only if it goes past 48 hours.",
+      learned:"Not eating for 24–48 hours is normal. Monitor and only call the vet if it continues."
+    },
+    { badge:"Week 1 — Behavior", multi:true,
+      text:"You walk toward your foster dog's food bowl while she's eating and she growls at you. She's never done this before. What do you do?",
+      choices:[
+        {t:"Firmly tell her 'no' so she learns this isn't acceptable", ok:false},
+        {t:"Feed her in a quiet corner away from foot traffic", ok:true},
+        {t:"Take the bowl away to show her you're in charge", ok:false},
+        {t:"Report the behavior to your rescue coordinator", ok:true}
+      ],
+      good:"Smart and safe. 💚 Resource guarding is a common stress behavior. Moving her bowl to a quieter spot reduces the trigger, and your coordinator always wants to know about these things.",
+      bad:"Punishing growling or taking food away makes guarding worse — and can lead to biting without warning. The growl is communication. Remove the stressor, don't punish the response.",
+      learned:"Growling near food is resource guarding. Reduce the trigger and tell your coordinator."
+    },
+    { badge:"Week 1 — Accidents", multi:true,
+      text:"Your foster dog went outside and peed, then had an accident on the floor 10 minutes after coming in. What should you do?",
+      choices:[
+        {t:"Scold him so he understands this isn't allowed", ok:false},
+        {t:"This is likely stress-related. Clean it up without reacting and increase outdoor trips", ok:true},
+        {t:"Call the vet — this could be a UTI", ok:false},
+        {t:"Be patient, stick to a routine, and give positive reinforcement outside", ok:true}
+      ],
+      good:"You've got it. 💚 Stress causes the bladder to act unpredictably. A calm reaction and consistent outdoor routine is the kindest and most effective approach.",
+      bad:"Accidents happen a lot in the first week with stress. Scolding can cause anxiety that makes it worse. Clean it calmly, increase outdoor time, and celebrate every success outside.",
+      learned:"First-week accidents are often stress-related. Calm reaction + consistent routine is the fix."
+    },
+    { badge:"Week 2 — Adoption", multi:true,
+      text:"A family messages you directly saying they love your foster dog and want to pick him up this weekend. They seem lovely. What do you do?",
+      choices:[
+        {t:"Say yes — the sooner he finds a home the better", ok:false},
+        {t:"Ask them questions yourself and decide if they're a good fit", ok:false},
+        {t:"Tell them adoption goes through the rescue and share the coordinator's contact", ok:true},
+        {t:"Encourage them to fill out an application on the rescue's website", ok:true}
+      ],
+      good:"Perfect. 💚 As a foster, you're not the decision-maker on adoptions — that's the rescue's role. Redirecting interested families protects everyone.",
+      bad:"It's lovely that you care! But adoption decisions go through the rescue even with the nicest families. They run checks and handle the process for good reason.",
+      learned:"Adoption inquiries always go through the rescue — never directly through you."
+    },
+    { badge:"Week 1 — Health", multi:true,
+      text:"On day 4, your foster dog seems less energetic. She has a slightly runny nose and has sneezed a few times. She's still eating. What do you do?",
+      choices:[
+        {t:"Wait a few days — it's probably just a cold, it'll pass", ok:false},
+        {t:"Contact your rescue coordinator to let them know", ok:true},
+        {t:"Give her some children's cold medicine to help", ok:false},
+        {t:"Keep her separated from other pets if you have any", ok:true}
+      ],
+      good:"Well handled. 💚 Upper respiratory infections are really common in foster animals. Letting your coordinator know early means she gets care fast. Separating from other pets is the right instinct.",
+      bad:"Never give human medicine to pets — even children's versions can be toxic. And waiting on a URI isn't safe. A quick message to your coordinator is always the right call.",
+      learned:"Runny nose + sneezing = contact your coordinator. Never give human medicine to pets."
+    },
+    { badge:"Week 2 — Introductions", multi:true,
+      text:"You have a resident cat. You try introducing your foster dog and he lunges forward, barking loudly. The cat runs and hides. What now?",
+      choices:[
+        {t:"Separate them immediately and go back to basics", ok:true},
+        {t:"Let them work it out — they'll figure it out eventually", ok:false},
+        {t:"Keep them in separate rooms and tell your coordinator what happened", ok:true},
+        {t:"Try again tomorrow in a calmer setting with the dog on a leash", ok:false}
+      ],
+      good:"Exactly right. 💚 A rushed introduction that goes badly sets everyone back. Separation, a slower plan, and looping in your coordinator is the safest path for both animals.",
+      bad:"Letting them 'work it out' after a lunge can cause lasting fear in the cat and even injury. Separate immediately, let everyone calm down, and restart slowly.",
+      learned:"A bad first introduction needs a full reset. Separate, slow down, tell your coordinator."
+    }
+  ],
+  cat: [
+    { badge:"Day 1 — Arrival", multi:true,
+      text:"Your foster cat has been hiding behind the toilet since she arrived 6 hours ago. She hisses when you peek in to check on her. What do you do?",
+      choices:[
+        {t:"Leave her completely alone — she needs time to feel safe", ok:true},
+        {t:"Sit quietly nearby without making eye contact, so she knows you're there", ok:true},
+        {t:"Pick her up and hold her so she gets used to being touched", ok:false},
+        {t:"Put her food, water and litter box close to where she's hiding", ok:true}
+      ],
+      good:"You read her perfectly. 💚 Cats need to feel in control before they feel safe with people. Quiet presence, no eye contact, resources nearby — exactly right.",
+      bad:"Picking up a scared, hissing cat is a fast way to get scratched — and it breaks any trust you've built. Let her explore on her own terms. She'll come around.",
+      learned:"Scared cats need space and control. Quiet presence nearby beats direct interaction."
+    },
+    { badge:"Day 1 — Eating", multi:true,
+      text:"It's been 20 hours and your foster cat hasn't touched his food. You haven't seen him use the litter box either. What do you do?",
+      choices:[
+        {t:"This is very common with stress. Keep food fresh and monitor closely", ok:true},
+        {t:"Try a different food — maybe he doesn't like this brand", ok:false},
+        {t:"Move food and litter box closer to where he's hiding", ok:true},
+        {t:"Call the vet right away — 20 hours without eating is dangerous", ok:false}
+      ],
+      good:"Good instincts. 💚 Not eating for 24–48 hours is expected in a newly arrived cat. Moving resources closer reduces the scary journey across unfamiliar territory.",
+      bad:"Not eating for a day is very normal — they're overwhelmed. Switching food adds another stressor. Keep resources accessible and watch carefully. Call after 48 hours.",
+      learned:"Cats often don't eat for 24–48 hours when adjusting. Move resources close and monitor."
+    },
+    { badge:"Week 1 — Health", multi:true,
+      text:"Your foster cat has been sneezing frequently since yesterday and has watery eyes. She's still moving around but looks a bit low energy. What do you do?",
+      choices:[
+        {t:"Wait a few days to see if she gets better on her own", ok:false},
+        {t:"Contact your rescue coordinator right away", ok:true},
+        {t:"Give her antibiotic drops left over from a previous cat", ok:false},
+        {t:"Separate her from any other pets in your home", ok:true}
+      ],
+      good:"Exactly right. 💚 Sneezing and watery eyes are classic URI signs — really common in foster cats. Your coordinator needs to know fast. And separating her protects other pets.",
+      bad:"Never use leftover medication on another animal — dosages differ and it can cause harm. Waiting on a URI isn't safe either. A quick message to your coordinator is always the right call.",
+      learned:"Sneezing + watery eyes = URI. Contact coordinator, separate from other pets, no leftover meds."
+    },
+    { badge:"Week 1 — Behavior", multi:false,
+      text:"At 2am your foster cat knocks things off shelves, zooms around the apartment, and scratches the couch. You're losing sleep. Is something wrong?",
+      choices:[
+        {t:"Yes — this is a sign of distress. Contact your coordinator", ok:false},
+        {t:"No — this is completely normal cat behavior, especially at night", ok:true},
+        {t:"Keep her in a smaller room at night so she can't cause chaos", ok:false},
+        {t:"She might be bored — but wait a few more days before doing anything", ok:false}
+      ],
+      good:"You're right! 💚 Cats are most active at dawn and dusk. Zoomies and knocking things over is totally normal. A play session before bed can help redirect that energy.",
+      bad:"This is just classic cat behavior — they're most active at night. It's actually a good sign she's comfortable enough to play. A play session before bed is the kindest fix.",
+      learned:"Nighttime zoomies are normal cat behavior. A play session before bed helps you both sleep."
+    },
+    { badge:"Week 2 — Adoption", multi:true,
+      text:"A neighbor sees your foster cat and says they'd love to adopt her. They seem like great pet owners and want to take her home this weekend. What do you say?",
+      choices:[
+        {t:"Sure — you know them and they seem perfect for her", ok:false},
+        {t:"Tell them adoption goes through the rescue and share the contact info", ok:true},
+        {t:"Ask them some questions yourself and decide if they're a good fit", ok:false},
+        {t:"Encourage them to apply through the rescue website", ok:true}
+      ],
+      good:"Perfect. 💚 Even lovely neighbors go through the rescue. The adoption process exists to protect everyone — including well-meaning people who might not realize what's involved.",
+      bad:"It's great that you care about finding her a home! But even the nicest people need to go through the formal process. The rescue handles checks so the match is a great one.",
+      learned:"All adoption inquiries go through the rescue — no exceptions, even for people you know."
+    },
+    { badge:"Week 1 — Litter box", multi:true,
+      text:"Your foster cat has started going to the bathroom in the corner of the bedroom instead of the litter box. What do you do?",
+      choices:[
+        {t:"Scold him and move him to the litter box", ok:false},
+        {t:"Clean the area thoroughly with an enzyme cleaner", ok:true},
+        {t:"Try adding a second litter box or moving it closer to where he's going", ok:true},
+        {t:"Report it to your coordinator so it's documented", ok:true}
+      ],
+      good:"All of that is right. 💚 Cats avoid litter boxes for reasons. Enzyme cleaner removes the scent that draws them back. Adding or moving a box is often the simple fix.",
+      bad:"Scolding makes litter box issues worse — cats don't connect punishment to past actions. Clean the spot with enzyme cleaner, try a second litter box, and let your coordinator know.",
+      learned:"Litter box avoidance is communication. Enzyme cleaner + a better box location usually fixes it."
+    },
+    { badge:"Week 2 — Progress", multi:false,
+      text:"After 4 days of hiding, your foster cat suddenly starts following you around, rubbing against your legs, and purring loudly. Is this a concern?",
+      choices:[
+        {t:"Yes — this sudden change might mean something is wrong", ok:false},
+        {t:"No — this is a wonderful sign she's adjusting and feeling safe", ok:true},
+        {t:"Be cautious — she might be confused about who you are", ok:false},
+        {t:"It's nice but keep your distance so she doesn't get too attached", ok:false}
+      ],
+      good:"Yes! 💚 This is the moment every foster lives for. She's decided you're safe. Keep your routine, let her lead, and enjoy it — you did that.",
+      bad:"This is actually the best news! A cat that was hiding and is now seeking you out has decided the world is safe. Nothing to worry about — just enjoy the purring.",
+      learned:"Sudden affection after hiding is a huge positive sign. She's decided you're safe."
+    }
+  ]
+};
+
+var species = null, qIdx = 0, score = 0, answered = false, log = [];
+
+function selectSpecies(s) {
+  species = s;
+  document.getElementById('card-dog').classList.toggle('selected', s==='dog');
+  document.getElementById('card-cat').classList.toggle('selected', s==='cat');
+  document.getElementById('start-btn').disabled = false;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(el){ el.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startQuiz() {
+  if (!species) return;
+  qIdx=0; score=0; answered=false; log=[];
+  showScreen('screen-quiz');
+  renderQ();
+}
+
+function renderQ() {
+  var qs = Q[species], q = qs[qIdx], total = qs.length;
+  var letters = ['A','B','C','D'];
+  document.getElementById('q-label').textContent = 'Question '+(qIdx+1)+' of '+total;
+  document.getElementById('q-score').textContent = score+' correct';
+  document.getElementById('q-bar').style.width = ((qIdx/total)*100)+'%';
+  document.getElementById('q-badge').textContent = q.badge;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('multi-hint').className = 'multi-hint'+(q.multi?' show':'');
+
+  var list = document.getElementById('choices-list');
+  list.innerHTML = '';
+  q.choices.forEach(function(c, i) {
+    var btn = document.createElement('button');
+    btn.className = 'choice';
+    btn.innerHTML = '<div class="choice-accent">'+letters[i]+'</div><div class="choice-body">'+c.t+'</div>';
+    btn.onclick = function(){ pick(i); };
+    list.appendChild(btn);
+  });
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('next-btn').className = 'next-btn';
+  answered = false;
+}
+
+function pick(idx) {
+  if (answered) return;
+  answered = true;
+  var qs = Q[species], q = qs[qIdx];
+  var isOk = q.choices[idx].ok;
+  if (isOk) score++;
+  log.push({ok:isOk, learned:q.learned});
+
+  var btns = document.querySelectorAll('.choice');
+  btns.forEach(function(btn, i) {
+    btn.disabled = true;
+    if (i===idx) {
+      btn.classList.add(isOk?'correct':'wrong');
+      btn.querySelector('.choice-accent').textContent = isOk?'✓':'✗';
+    } else if (q.choices[i].ok && !isOk) {
+      btn.classList.add('missed');
+      btn.querySelector('.choice-accent').textContent = '✓';
+    }
+  });
+
+  var fb = document.getElementById('feedback');
+  fb.className = 'feedback show '+(isOk?'good':'bad');
+  document.getElementById('fb-icon').textContent = isOk?'💚':'📖';
+  document.getElementById('fb-label').textContent = isOk?'Nice thinking!':"Here's what to know";
+  document.getElementById('fb-body').textContent = isOk?q.good:q.bad;
+
+  var nb = document.getElementById('next-btn');
+  nb.textContent = (qIdx===Q[species].length-1)?'See my results →':'Next question →';
+  nb.className = 'next-btn show';
+}
+
+function nextQ() {
+  if (qIdx < Q[species].length-1) { qIdx++; renderQ(); }
+  else showResults();
+}
+
+function showResults() {
+  showScreen('screen-results');
+  var total = Q[species].length, pct = score/total;
+  document.getElementById('r-animal').textContent = species==='dog'?'🐕':'🐈';
+  document.getElementById('r-score').textContent = score;
+  document.getElementById('r-denom').textContent = 'out of '+total;
+  var msg;
+  if (pct===1) msg="You're going to be an incredible foster. That animal is lucky.";
+  else if (pct>=0.7) msg="Really solid instincts. A couple of things to brush up on, and you're ready.";
+  else if (pct>=0.5) msg="You're learning exactly what you need to. Every question is one less surprise.";
+  else msg="This is exactly why we practice. You know more now than you did 5 minutes ago.";
+  document.getElementById('r-msg').textContent = msg;
+
+  var list = document.getElementById('learned-list');
+  list.innerHTML = '';
+  log.forEach(function(entry, i) {
+    var row = document.createElement('div');
+    row.className = 'learned-row';
+    row.style.animationDelay = (i*0.07)+'s';
+    row.innerHTML = '<div class="learned-pip '+(entry.ok?'ok':'miss')+'"></div><div class="learned-text">'+entry.learned+'</div>';
+    list.appendChild(row);
+  });
+
+  document.getElementById('r-same').textContent = species==='dog'?'dogs':'cats';
+  document.getElementById('r-switch').textContent = species==='dog'?'cats':'dogs';
+}
+
+function restartSame() {
+  qIdx=0; score=0; answered=false; log=[];
+  showScreen('screen-quiz'); renderQ();
+}
+function restartSwitch() {
+  species = species==='dog'?'cat':'dog';
+  qIdx=0; score=0; answered=false; log=[];
+  showScreen('screen-quiz'); renderQ();
+}
+</script>
+</body>
+</html>
